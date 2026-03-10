@@ -1,0 +1,459 @@
+{% extends 'components/base.html' %}
+{% load static %}
+{% block title %}Profile{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}"> {% endblock %}
+{% block body %}
+
+<!-- profile create -->
+
+
+<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" action="{% url 'profile_create' %}" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Upload profile photo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="file" name="image" class="form-control">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+{% for profile in profiles %}
+{{ profile.owner}}
+
+{% if owner_id == user_id %}
+
+{% if profile.image %}
+<img src="{{ profile.image.url }}" width="150">
+{% else %}
+{% if profile.owner_id == request.user_id %}
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exampleModal">Add a profile
+  photo</button>
+{% endif %}
+{% endif %}
+
+{% endif %}
+
+{% if profile.owner.id == request.user.id %}
+<a href="#" data-bs-toggle="modal" data-bs-target="#profile_update_{{profile.id}}" class="btn btn-primary">update
+  profile</a>
+<a href="#" data-bs-toggle="modal" data-bs-target="#profile_delete_{{profile.id}}" class="btn btn-danger">Delete
+  profile</a>
+{% endif %}
+{% endfor %}
+<hr>
+
+<!-- ----------------profile update -->
+
+{% for profile in profiles %}
+
+<div class="modal fade" id="profile_update_{{profile.id}}" tabindex="-1" aria-labelledby="exampleModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" action="{% url 'profile_update' profile.id %}" method="POST"
+      enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Update profile photo</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="file" name="image" class="form-control">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endfor %}
+{% for profile in profiles %}
+
+<div class="modal fade" id="profile_delete_{{profile.id}}" tabindex="-1" aria-labelledby="exampleModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" action="{% url 'profile_delete' profile.id %}" method="POST"
+      enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Delete profile </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <h3>Are you sure to delete this profile ?</h3>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
+        <button type="submit" class="btn btn-primary">Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endfor %}
+<!-- payment -->
+{% if profile.owner == request.user %}
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#payment">add new payment</button>
+{% endif %}
+
+<!-- -----------payment list------------------------ -->
+{% for payment in payments %}
+{% if payment.user.id == request.user.id %}
+<div class="d-flex gap-5 my-3 lh-lg"
+  style="width: max-content; padding: 0.5rem; border-radius: 12px; background: #e6e2e2;">
+  {% if payment.image %}
+  <img src="{{ payment.image.url }}" width="50" alt="..." style="border-radius: 12px;">
+  {% endif %}
+  <p>{{ forloop.counter }}</p>
+  <p>{{ payment.name }}</p>
+  <p>{{ payment.number }}</p>
+  <p>{{ payment.user.username }}</p>
+  <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+    data-bs-target="#payment_update{{payment.id}}">Update</button>
+  <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+    data-bs-target="#payment_delete{{payment.id}}">Delete</button>
+</div>
+{% endif %}
+
+{% endfor %}
+
+<!--------------------------------payment create -->
+<div class="modal fade" id="payment" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+  aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="staticBackdropLabel">Create a new payment</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form action="{% url 'payment_create' %}" method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="text" name="name" placeholder="Enter your name." class="form-control">
+          <input type="number" name="number" placeholder="Enter your payment number" class="form-control">
+          <input type="file" name="image" class="form-control">
+          <button type="submit">Submit</button>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--------------------------------------------------payment update------------------------------------------ -->
+{% for payment in payments %}
+<div class="modal fade" id="payment_update{{payment.id}}" tabindex="-1" aria-labelledby="exampleModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Payment Update</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form action="/payment/update/{{payment.id}}/" method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <input type="text" name="name" placeholder="Enter new payment name." value="{{payment.name}}"
+            class="form-control">
+          <input type="number" name="number" placeholder="Enter payment number." value="{{payment.number}}"
+            class="form-control">
+          <p>{{ payment.id }}</p>
+          <input type="file" name="image" class="form-control">
+          <button type="submit" class="btn btn-success">Update</button>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+<!----------------------------payment delete----------------------------------------------------- -->
+{% for payment in payments %}
+<div class="modal fade" id="payment_delete{{payment.id}}" tabindex="-1" aria-labelledby="payment_delete_Label"
+  aria-hidden="true">
+  <div class="modal-dialog">
+    <form action=" /payment/delete/{{payment.id}}/" method="POST" enctype="multipart/form-data" class="modal-content">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h5 class="modal-title" id="payment_update_Label">Payment Delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure to delete</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-success">Delete</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+<!-----------------------orders--------------------- -->
+
+<h3>orders</h3>
+<table class="table">
+{% for profile in profiles %}
+{% if profile.owner == request.user %}
+  <thead>
+    <tr>
+      <th scope="col">No</th>
+      <th scope="col">Customer Name</th>
+      <th scope="col">Date time</th>
+      <th scope="col">payment</th>
+      <th scope="col">status</th>
+      <th scope="col">Amount</th>
+      <th scope="col">View</th>
+    </tr>
+  </thead>
+  
+  
+  <tbody>
+    
+    {% for order in orders %}
+    {% if order.owner == request.user  %}
+    <tr style="height: 3.5rem;" class="{% if order.status == 'cancelled' %}text-decoration-line-through{% endif %}">
+      <th scope="row">{{forloop.counter}}</th>
+      <td>{{order.customer}}</td>
+      <td>{{order.created_at}}</td>
+      <td>{{order.payment.name}}</td>
+      <td class="rounded-3">
+        <div
+          class="text-warp btn text-white {% if order.status == 'cancelled' %}bg-danger text-decoration-line-through {% elif order.status == 'confirmed' %}bg-success {% elif order.status == 'pending' %} bg-primary {%endif%}">
+          {{order.status}}</div>
+      </td>
+      <td>{{order.total_price}}</td>
+      <td class="btn btn-warning"><a href="#" data-bs-target="#order_details_{{order.id}}" class="btn btn-success"
+          data-bs-toggle="modal">View more ...</a></td>
+    </tr>
+    {% endif %}
+    {% endfor %}
+    <!--------------------------------------------customer order view------------------------------>
+    <div class="container">
+      <div class="row my-3 gap-3">
+
+        {% for order in orders %}
+        {% if order.customer == request.user %}
+        <div
+          class="card col-12 col-md-6 col-lg-4 col-xl-3 my-3 pt-3  {% if order.status == 'cancelled' %} cancel {% elif order.status == 'confirmed' %} confirm {% elif order.status == 'pending' %} pending {%endif%} "
+          style="width: 18rem;">
+          {% if order.image %}
+          <div style="width: 100%; height: 12rem;">
+            <img src="{{order.image.url}}" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+          {%endif%}
+          <div class="card-body">
+            <h5 class="card-title">{{order.order_item}}</h5>
+            <p class="card-text">Quantity : {{ order.quantity }}</p>
+            <p class="card-text">price : {{ order.price }}</p>
+            <p class="card-text">Total : {{ order.total_price }}</p>
+            <p class="card-text">Order status : <span class="text-wrap badge fs-5 {% if order.status == 'cancelled' %}bg-danger 
+          {% elif order.status == 'pending' %} bg-primary
+          {% elif order.status == 'confirmed' %} bg-success {% endif %}">{{order.status}}</span></p>
+
+          </div>
+          {% if order.status == 'cancelled' %}
+          <div class="cancel_image">
+            <img src="{% static 'images/sad_cat.png' %}" width="250" alt="">
+            <div class="cancel_reason">{{ order.cancel_description}}</div>
+          </div>
+          <a href="/reorder/{{order.id}}/" class="btn btn-primary mb-2">{{order.id}}</a>
+          {%endif%}
+        </div>
+        {% endif %}
+        {% endfor %}
+      
+      </div>
+    </div>
+    <!----------------order details ------------------- -->
+    {% for order in orders %}
+
+    <div class="modal fade bg-white " id="order_details_{{order.id}}" aria-hidden="true" tabindex="-1">
+
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content border-0">
+          <h2>Order Details</h2>
+          <div class="container">
+            <div class="row">
+              <div class="col-6">
+                <span class="btn text-warp bg-primary text-white">order status is</span> : <span
+                  class="btn text-warp text-white {% if order.status == 'cancelled' %}bg-danger{% elif order.status == 'confirmed' %}bg-success {% elif order.status == 'pending' %} bg-primary {%endif%}">{{order.status}}</span>
+              </div>
+              <button type="button" class="btn btn-success col-2" data-bs-toggle="modal"
+                data-bs-target="#order_confirmed{{order.id}}" {% if order.status == 'cancelled' %}disabled{% endif %}>Confirm</button>
+              <button type="button" class="btn btn-danger col-2 " data-bs-toggle="modal"
+                data-bs-target="#order_cancelled{{order.id}}">Cancel</button>
+            </div>
+
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <h4 class="text-left">Customer Details</h4>
+            <p class="text-warp bg-success badge">Name</p> : {{order.customer_name}}<br />
+            <p class="text-warp bg-success badge">Email</p> : {{order.customer_email}}<br />
+            <p class="text-warp bg-success badge">Phone</p> : {{order.customer_phone}}<br />
+
+          </div>
+          <div class="col">
+            <h4 class="text-left">Customer Address</h4>
+            {{order.customer_address}}
+          </div>
+          <div class="col">
+            <h4 class="text-left">Order Details</h4>
+            <p class="text-warp bg-success badge">Order ID </p> : {{order.id}}<br />
+            <p class="text-warp bg-success badge">Order Date </p> : {{order.created_at}}<br />
+            <p class="text-warp bg-success badge">Order Total </p> : {{order.total_price}}
+          </div>
+          <hr>
+          <div>
+            <div class="row">
+              <div class="col">Products</div>
+              <div class="col">Image</div>
+              <div class="col">Quantity</div>
+              <div class="col">Total</div>
+            </div>
+            <div class="row">
+              <div class="col">{{ order.order_item }}</div>
+              <div class="col mt-5 align-items-center" style=" height: 13rem;">{% if order.image %}<img
+                  class="rounded-3" src="{{order.image.url}}"
+                  style="width: 100%; height: 100%; object-fit: cover;">{%endif%}</div>
+              <div class="col">{{ order.quantity }}</div>
+              <div class="col">{{ order.total_price }}</div>
+            </div>
+          </div>
+        </div>
+        <hr>
+        <div>
+          <div class="row">
+            <div class="col">payment</div>
+            <div class="col">payment screenshot</div>
+            <div class="col">customer info</div>
+            <div class="col">order note</div>
+          </div>
+          <hr>
+          <div class="row">
+            <div class="col">{{ order.payment.name }}
+              {% if order.payment.image %}
+              <img src="{{order.payment.image.url}}" width="50" class="rounded-circle" alt="">
+              {% endif %}
+            </div>
+            <div class="col">
+              {% if order.screenshot %}
+              <img src="{{order.screenshot.url}}" width="200" alt="">
+              {% endif %}
+            </div>
+            <div class="col"><a href="/profile/{{ order.customer.id }}/"
+                class="btn btn-primary modal-content text-dark">
+                {{order.customer}}<br />
+                {% if order.customer.image %}
+                <img src="{{order.customer.image.url}}" width="200" alt="profile">
+                {% else %}
+                <img src="{% static 'images/no_image.jpg' %}" width="100" class="rounded-circle" alt="">
+                {% endif %}</a>
+            </div>
+            <div class="col">{{ order.order_note }}</div>
+
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
+        <a href="#" data-bs-target="#deleteModal_{{order.id}}" data-bs-toggle="modal" class="btn btn-danger">Delete</a>
+      </div>
+    </div>
+
+    {% endfor %}
+  </tbody>
+  {%endif%}
+  {% endfor %}
+</table>
+<!------------------------order cancelled-------------------------- -->
+{% for order in orders %}
+<div class="modal fade" id="order_cancelled{{order.id}}" data-bs-backdrop="static" data-bs-keyboard="false"
+  tabindex="-1" aria-hidden="true" aria-labelledby="order_cancelled_label">
+  <div class="modal-dialog">
+    <form action="/order/cancelled/{{order.id}}/" method="POST" class="modal-content bg-warning"
+      enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="modal-header">
+        Order Cancelled !
+      </div>
+      <div class="modal-body">
+        <h3 class="text-center bg-warning">Are you sure to cancelled this order</h3>
+        <label class="form-label">Description</label>
+        <input type="text" class="form-control" required name="cancel_description"
+          placeholder="Enter your cancelled description ">
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Back</button>
+        <button type="submit" class="btn btn-success">confirmed</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endfor %}
+
+
+<!-------------------------------order confirmed--------------------- -->
+{% for order in orders %}
+<div class="modal fade" id="order_confirmed{{order.id}}" data-bs-backdrop="static" data-bs-keyboard="false"
+  aria-hidden="true" tabindex="-1" aria-labelledby="order_confirmed_label">
+  <div class="modal-dialog">
+    <form action="/order/confirmed/{{order.id}}/" enctype="multipart/form-data" class="modal-content bg-warning">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h3>'Oder confirm !'</h3>
+      </div>
+      <div class="modal-body">
+        <h4>Are you sure to confirmed this order ? Please ! double check it .</h4>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" data-bs-dismiss="modal">Back</button>
+        <button type="submit" class="btn btn-success">Confirm</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+{% endfor %}
+<!-- order delete -->
+{% for order in orders %}
+
+<div class="modal fade" id="deleteModal_{{order.id}}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form action="{%  url 'order_delete' order.id%}" method="POST" class="modal-content">
+      {% csrf_token %}
+      <div class="header text-center">
+        <h5 class="modal-title">Order Delete</h5>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-success">Delete</button>
+        <button type="button" class="btn btn-danger">Back</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endfor %}
+{% endblock %}

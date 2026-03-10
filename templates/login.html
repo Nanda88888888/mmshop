@@ -1,0 +1,52 @@
+{% extends 'components/base.html' %}
+{% block body %}
+
+<h1 class="text-center">login form</h1>
+<form method="POST" action="/login/" enctype="multipart/form-data" class="modal-body">
+  {% csrf_token %}
+  <div class="mb-3">
+    <label for="name" class="form-label">Name</label>
+    <input type="text" name="username" class="form-control" id="name">
+  </div>
+  <div class="mb-3">
+    <label for="password" class="form-label">Password</label>
+    <input type="password" name="password" class="form-control" id="password">
+  </div>
+  <div class="mb-3 form-check">
+    <input type="checkbox" class="form-check-input" id="checkbox">
+    <label class="form-check-label" for="checkbox">Remember me</label>
+  </div>
+  <button type="submit" class="btn btn-primary">Login</button>
+  <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+    data-bs-target="#staticBackdrop">Register</button>
+
+</form>
+
+
+<!-- Button trigger modal -->
+
+
+<!-- Modal -->
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+  aria-labelledby="staticBackdropLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content " method="POST" enctype="multipart/form-data" action="/register/">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h5 class="modal-title" id="staticBackdropLabel">Register</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body d-flex flex-column gap-3">
+        <input type="text" name="username" class="form-control" placeholder="Enter your name">
+        <input type="email" name="email" placeholder="Enter your email" class="form-control">
+        <input type="file" name="image" class="form-control">
+        <input type="password" name="password" class="form-control" placeholder="Eneter your password">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Login</button>
+        <button type="submit" class="btn btn-primary">Submit</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

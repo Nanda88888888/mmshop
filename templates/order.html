@@ -1,0 +1,79 @@
+{% extends 'components/base.html' %}
+{% load static %}
+{% block title %}Order{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/order.css' %}">{% endblock %}
+{% block body %}
+<h1 class="text-center">Create ORDER</h1>
+<div class="order">
+    <form action="/order/create/{{post.id}}/" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="d-flex justify-content-between">
+            <div class="form">
+                <label class="form-label">Name</label>
+                <div class="glow mb-3"><span class="sec_glow"></span>
+                    <div class="cover">
+                        <input type="text" name="customer_name" class="form-control">
+                    </div>
+                </div>
+                <label class="form-label">Phone</label>
+                <div class="glow mb-3"><span class="sec_glow"></span>
+                    <div class="cover">
+                        <input type="number" name="customer_phone" class="form-control">
+                    </div>
+                </div>
+                <label for="customer_email" class="form-label">Email address</label>
+                <div class="glow mb-3"><span class="sec_glow"></span>
+                    <div class="cover">
+                        <input type="email" name="customer_email" class=" form-control">
+                    </div>
+                </div>
+                <label class="form-label">Address</label>
+                <textarea name="customer_address" placeholder="Address"></textarea>
+                <div class="mb-3">
+                    <label class="form-label">Put your payment screenshot here !</label>
+                    <input type="file" name="screenshot" class="form-control">
+                </div>
+                <label class="form-label">Order note</label>
+                <textarea name="order_note" placeholder="order_note"></textarea>
+                <h4>payments</h4><br>
+                <div class="payment">
+                    {% for payment in payments %}
+                    {% if post.owner_id == payment.user_id %}
+                    <div class="payment_item">
+
+                        <input type="radio" name="payment" class="radio" id="{{payment.id}}" value="{{payment.id}}">
+                        <label for="{{payment.id}}">
+                            {% if payment.image %}
+                            <img src="{{payment.image.url}}" class="rounded-circle" width="50">
+                            {% endif %}
+                            {{payment.name}} | {{payment.number}}</label>
+
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="box ">
+
+                <div class="image_item">
+                    {% if post.image %}
+                    <img src="{{ post.image.url }}">
+                    {% endif %}
+                </div>
+                <div>
+                    <label>price is {{price}}</label>
+                    <input type="hidden" name="price" value="{{price}}"><br>
+                    <label>quantity is {{qty}}</label>
+                    <input type="hidden" name="quantity" value="{{qty}}">
+                    <hr>
+                    <label>total is {{ total }}</label>
+                    <input type="hidden" name="total_price" value="{{total}}">
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+</div>
+<img src="{% static 'images/shopping.png' %}" width="200" alt="">
+{% endblock %}

@@ -1,0 +1,40 @@
+* {
+    margin: 0;
+    padding: 0;
+    font-family: "Roboto", sans-serif;
+    
+}
+.loading{
+    background: linear-gradient(90deg,#dddddd 25%,#eeeeee 50%,#dddddd 75%);
+    background-size: 200% 100%;
+    animation: load 3s linear infinite;
+    border-radius: 0.5rem;
+}
+.title{
+    height: 1.5rem;
+    width: 50%;
+}
+.img{
+    height: 16rem;
+    width: 100%;
+}
+.text{
+    width: 50%;
+    height: 1.5rem;
+}
+.description{
+    width: 100%;
+    height: 3rem;
+}
+.lbt{
+    width: 30%;
+    height:2rem;
+}
+@keyframes load{
+    0%{
+        background-position: 200% 0;
+    }
+    100%{
+        background-position: -200% 0;
+    }
+}

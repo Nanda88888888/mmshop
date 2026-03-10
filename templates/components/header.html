@@ -1,0 +1,57 @@
+<nav class="navbar navbar-expand-lg navbar-light sticky-top" style="background: #0F9E99;">
+  <div class="container-fluid">
+    <button class="btn btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+      aria-controls="sidebar">👤</button>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" href="/">home</a>
+        </li>
+        {% if request.user.is_authenticated %}
+        <li class="nav-item">
+          <a class="nav-link" href="#">user name is {{request.user.username}}</a>
+        </li>
+        <li class="nav-item">
+          <a href="/logout/" class="nav-link">logout</a>
+        </li>
+        {% else %}
+        <li class="nav-item">
+          <a href="/login/" class="nav-link">login</a>
+        </li>
+        {% endif %}
+      </ul>
+      <form class="d-flex">
+        <input class="form-control me-2" name="search" value="{{search|default:''}}" type="search" placeholder="Search"
+          aria-label="Search">
+        <button class="btn btn-outline-success" type="submit">Search</button>
+      </form>
+    </div>
+  </div>
+</nav>
+
+<div class="offcanvas offcanvas-start w-25" data-bs-scroll="true" tabindex="-1" id="sidebar"
+  aria-labelledby="sidebarLabel">
+  <div class="offcanvas-header">
+    {% if request.user.is_authenticated %}
+    <a href="/profile/{{request.user.id}}/" class="offcanvas-title"><button class="btn btn-primary">View
+        profile</button></a>
+    <h3>{{ request.user.username }}</h3>
+    {% else %}
+    <a href="/login/" class="offcanvas-title btn btn-primary">Login</a>
+    {% endif %}
+    <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+
+    {% if my_profile.image %}
+    <img src="{{my_profile.image.url}}" width="300" class="rounded-circle" alt="">
+    {% endif %}
+    <hr>
+
+
+  </div>
+</div>
