@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block body %}
-
+<div class="p-4">
 <!-- category -->
 {% if perms.auth.view_user %}
 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#categoryModal">+Add New category
@@ -18,9 +18,11 @@
     {% for category in categories %}
 
     <div class="col-1 my-3">
+
         <a href="{% url 'category_post' category.id %}">
             <div class="card">
                 <div class="card-body">
+
                     {% if category.image %}
                     <img src="{{category.image.url}}" alt="..."
                         style="object-fit: contain; width: 4rem; height: 4rem; border-radius: 50%;"
@@ -29,11 +31,16 @@
                     <p class="card-text">{{category.name}}</p>
         </a>
         {% if perms.auth.view_user %}
-        <a href="#" data-bs-target="#catupdateModal_{{category.id}}" data-bs-toggle="modal"
-            class="btn btn-primary">update</a>
-        <a href="#" data-bs-target="#catdeleteModal_{{category.id}}" data-bs-toggle="modal"
-            class="btn btn-primary">delete</a>
-        {% endif %}
+        <button class="geer" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown"
+            aria-expanded="false">
+            ⚙️</button>
+        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+            <a href="#" data-bs-target="#catupdateModal_{{category.id}}" data-bs-toggle="modal"
+                class="btn btn-primary">update</a>
+            <a href="#" data-bs-target="#catdeleteModal_{{category.id}}" data-bs-toggle="modal"
+                class="btn btn-danger">delete</a>
+            {% endif %}
+        </ul>
     </div>
 </div>
 
@@ -42,38 +49,47 @@
 </div>
 <hr>
 
+
 <!-- post -->
 {% if perms.auth.view_user %}
 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#postModal">+Add New POST
 </button>
 {% else %}
-<button class="btn btn-danger" type="button" data-bs-toggle="collapse1" data-bs-target="#collapseExample"
-    aria-expanded="false" aria-controls="collapseExample1">Add New Category</button>
+<button class="btn btn-danger" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExample1"
+    aria-expanded="false" aria-controls="collapseExample1">+ Add New Post</button>
 </p>
-<div class="collapse1" id="collapseExample1">
+<div class="collapse" id="collapseExample1">
     <div class="card card-body">sorry you need to be admin</div>
 </div>
 {% endif %}
-<div class="row">
+<div class="row pb-5">
     {% if posts %}
     {% for post in posts %}
-
+    
     <div class="col-12 col-md-6 col-lg-4 col-xl-3 my-3">
         <div class="card">
             <div class="card-body">
-                <a href="/profile/{{ post.owner.id }}/" class="card-title">{{ post.owner }}</a>
+                <a href="/profile/{{ post.owner.id }}/" class="card-title">
+                    {% for profile in profiles %}
+                    {% if profile.owner.id == post.owner.id %}
+                    {% if profile.image %}
+                    <img src="{{profile.image.url}}" alt="..." style="object-fit: cover; width: 50px; height: 50px;" class="rounded-circle my-1x" >
+                    {% endif %}
+                    {% endif %}
+                    {% endfor %}
+                    {{ post.owner }}
+                </a>
                 {% if post.image %}
-                <img src="{{post.image.url}}" alt="..." style="object-fit: contain;" class="card-img-top">
+                <img src="{{post.image.url}}" alt="..." style="object-fit: contain;" class="card-img-top mt-2">
                 {% endif %}
                 <p>{{ post.title}}</p>
                 <p class="card-text">{{post.price}}</p>
-                <p class="card-text">{{post.description}}</p>
+                <p class="card-text description">{{post.description}}</p>
                 <a href="#" data-bs-target="#post_details_{{post.id}}" class="btn btn-success"
                     data-bs-toggle="modal">View more ...</a>
             </div>
         </div>
     </div>
-
     {% endfor %}
     {% else %}
     {% for i in numbers %}
@@ -95,16 +111,16 @@
     {% for post in posts %}
     <div class="modal fade" id="post_details_{{post.id}}" aria-hidden="true" tabindex="-1">
         <div class="modal-dialog">
-            <form class="modal-content" method="POST" enctype="multipart/form-data"
+            <form class="modal-content card" method="POST" enctype="multipart/form-data"
                 action="{%  url 'order_amount' post.id %}">
                 {% csrf_token %}
-                <h4 class="text-center">{{ post.title }}</h4>
+                <h4 class="text-center pt-3">{{ post.title }}</h4><hr>
                 <div class="modal-body">
                     {% if post.image %}
                     <img src="{{ post.image.url}}" alt="..." style="width: 5rem; height: 5rem; object-fit: contain;">
                     {% endif %}
-                    <p class="card-text">{{ post.category.name }}</p>
-                    <p class="card-text">{{ post.price }}</p>
+                    <p class="card-text mt-2">Category name : {{ post.category.name }}</p>
+                    <p class="card-text">Price : {{ post.price }}</p><hr>
                     <p class="card-text">{{ post.description }}</p>
                 </div>
                 <div class="modal-footer">
@@ -115,9 +131,9 @@
                         class="btn btn-danger">delete</a>
                     {% else %}
                     <div class="qty-box">
-                        <button type="button" class=" qty-btn plus">+</button>
+                        <button type="button" class="qty-btn btn-secondary btn plus">+</button>
                         <input type="text" readonly name="quantity" class="qty-value" value="1">
-                        <button type="button" class="qty-btn minus">-</button>
+                        <button type="button" class="qty-btn btn-secondary btn  minus">-</button>
                     </div>
                     <button type="submit" class="btn btn-success"> order now</button>
                     {% endif %}
@@ -260,7 +276,5 @@
         </div>
     </div>
     {% endfor %}
-
-
-
+</div>
     {% endblock %}

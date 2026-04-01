@@ -1,6 +1,7 @@
 {% extends 'components/base.html' %}
 
 {% block body %}
+<div class="p-4">
 <div class="row">
     <h3>category name is {{category.name}}</h3>
     {% if category.image %}
@@ -31,7 +32,8 @@
 {% for post in posts %}
 <div class="modal fade" id="post_details_{{post.id}}" aria-hidden="true" tabindex="-1">
     <div class="modal-dialog">
-        <div class="modal-content">
+        <form class="modal-content" method="POST" enctype="multipart/form-data" action="{% url 'order_amount' post.id %}">
+            {% csrf_token %}
             <h4 class="text-center">{{ post.title }}</h4>
             <div class="modal-body">
                 {% if post.image %}
@@ -42,12 +44,21 @@
                 <p class="card-text">{{ post.description }}</p>
             </div>
             <div class="modal-footer">
+                {% if post.owner.id == request.user.id %}
                 <a href="#" data-bs-target="#updateModal_{{post.id}}" data-bs-toggle="modal"
                     class="btn btn-primary">update</a>
                 <a href="#" data-bs-target="#deleteModal_{{post.id}}" data-bs-toggle="modal"
                     class="btn btn-danger">delete</a>
+                {% else %}
+                <div class="qty-box">
+                    <button type="button" class="qty-btn plus">+</button>
+                    <input type="text" name="quantity" readonly class="qty-value" value="1">
+                    <button type="button" class="qty-btn minus">-</button>
+                </div>
+                <button type="submit" class="btn btn-success">order now</button>
+                {% endif %}
             </div>
-        </div>
+        </form>
     </div>
 </div>
 {% endfor %}
@@ -94,4 +105,5 @@
     </div>
 </div>
 {% endfor %}
+</div>
 {% endblock %}

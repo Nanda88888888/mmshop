@@ -1,52 +1,136 @@
 {% extends 'components/base.html' %}
 {% block body %}
-
-<h1 class="text-center">login form</h1>
-<form method="POST" action="/login/" enctype="multipart/form-data" class="modal-body">
-  {% csrf_token %}
-  <div class="mb-3">
-    <label for="name" class="form-label">Name</label>
-    <input type="text" name="username" class="form-control" id="name">
-  </div>
-  <div class="mb-3">
-    <label for="password" class="form-label">Password</label>
-    <input type="password" name="password" class="form-control" id="password">
-  </div>
-  <div class="mb-3 form-check">
-    <input type="checkbox" class="form-check-input" id="checkbox">
-    <label class="form-check-label" for="checkbox">Remember me</label>
-  </div>
-  <button type="submit" class="btn btn-primary">Login</button>
-  <button type="button" class="btn btn-primary" data-bs-toggle="modal"
-    data-bs-target="#staticBackdrop">Register</button>
-
+<div class="container">
+  {% if step == 1 %}
+  <form method="POST" action="/login/" enctype="multipart/form-data" class="card p-3 w-50 mx-auto mt-5">
+    {% csrf_token %}
+    <h1 class="text-center">login form</h1>
+    <div class="mb-3">
+      <label for="name" class="form-label">Name</label>
+      <input type="text" name="username" class="form-control" id="name" required>
+    </div>
+    <div class="mb-3">
+      <label for="password" class="form-label">Password</label>
+      <input type="password" name="password" class="form-control" id="password" required>
+    </div>
+    <div class="mb-3">
+      <a href="#" data-bs-toggle="modal" data-bs-target="#forgot">Forgot password ?</a>      
+      <div class="modal-footer d-flex justify-content-between">
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+          data-bs-target="#staticBackdrop">Register</button>
+        <button type="submit" class="btn btn-primary">Login</button>
+      </div>
+    </div>
 </form>
-
-
-<!-- Button trigger modal -->
-
-
-<!-- Modal -->
-<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
-  aria-labelledby="staticBackdropLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <form class="modal-content " method="POST" enctype="multipart/form-data" action="/register/">
-      {% csrf_token %}
-      <div class="modal-header">
-        <h5 class="modal-title" id="staticBackdropLabel">Register</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  <div class="modal fade" id="forgot" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+        aria-labelledby="forgotlabel" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <form method="POST" action="{% url 'forgot_password' %}" >
+              {% csrf_token %}
+              <div class="modal-header">
+                <h5 class="text-center">Enter your email</h5>
+              </div>
+              <div class="modal-body p-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" placeholder="Enter your email">
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
+                <button type="submit" class="btn btn-primary">Confirm</button>
+              </div>
+            </form>
+          </div>
+        </div>
       </div>
-      <div class="modal-body d-flex flex-column gap-3">
-        <input type="text" name="username" class="form-control" placeholder="Enter your name">
-        <input type="email" name="email" placeholder="Enter your email" class="form-control">
-        <input type="file" name="image" class="form-control">
-        <input type="password" name="password" class="form-control" placeholder="Eneter your password">
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Login</button>
-        <button type="submit" class="btn btn-primary">Submit</button>
-      </div>
-    </form>
+  <!-----------------------------------------------Register--------------------------------------------------------------------------- -->
+
+  <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content " method="POST" enctype="multipart/form-data" action="/register/">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="staticBackdropLabel">Register</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body d-flex flex-column gap-3">
+          <input type="hidden" name="step" value="1">
+          <input type="text" name="username" class="form-control" placeholder="Enter your name">
+          <input type="email" name="email" placeholder="Enter your email" class="form-control">
+          <input type="password" name="password" class="form-control" placeholder="Enter your password">
+          <input type="password" name="confirm_password" class="form-control" placeholder="Confirm your password">
+
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Login</button>
+          <button type="submit" class="btn btn-primary">Send OTP</button>
+        </div>
+      </form>
+    </div>
   </div>
+  {%endif%}
+
+  {% if step == 2 %}
+  <form class="card" method="POST" action="/register/" style="width: 18rem;">
+    {% csrf_token %}
+    <div class="card-body">
+      <h5 class="card-title">Verify OTP</h5>
+      <input type="hidden" name="step" value="2">
+      <input type="number" name="otp" placeholder="Enter OTP" class="form-control">
+      <button type="submit" class="btn btn-success w-100">Verify</button>
+    </div>
+  </form>
+
+  {%endif%}
+  <!--------------------------------forgot password---------------------------------------------->
+
+  {% if step == 4 %}
+  <form action="/verify/otp/" method="POST" class="mx-auto mt-5 card" style="width: 18rem;">
+    {% csrf_token %}
+    <div class="card-body d-flex flex-column gap-3">
+      <h5 class="card-title text-center">Verify OTP</h5>
+      <input type="hidden" name="step" value="4">
+      <input type="number" name="user_otp" placeholder="Enter OTP" class="form-control">
+      <button type="submit" class="btn btn-success w-50">Verify</button>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if step == 5 %}
+  <form action="/reset/password/" method="POST" class="card mx-auto mt-5" style="width: 18rem;">
+    {% csrf_token %}
+    <div class="card-bod d-flex flex-column gap-3 p-3">
+      <h5 class="text-center">Enter New Password</h5>
+      <input type="hidden" name="step" value="5">
+      <label class="form-label">NEW Password</label>
+      <input type="password" name="password" placeholder="Enter your new password" class="form-control">
+      <label class="form-label">Confirm password</label>
+      <input type="password" name="confirm_password" placeholder="Enter your password" class="form-control">
+      <button type="submit" class="btn btn-success">Confirm</button>
+    </div>
+  </form>
+  {% endif %}
+  <!------------------------------profile create --------------------------------------->
+
+  {% if step == 3 %}
+
+  <form action="{% url 'profile_create' %}" class="card p-3" method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="header">
+      <h2>upload your profile photo</h2>
+    </div>
+    <div class="body">
+      <label>Input your Image</label>
+      <input type="file" name="image" class="form-control" required>
+    </div>
+    <div class="footer">
+      <button type="submit" class="btn btn-primary">confirm</button>
+    </div>
+  </form>
+
+  {%endif%}
+
 </div>
 {% endblock %}

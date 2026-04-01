@@ -27,7 +27,7 @@ class PostModel(models.Model):
 
 class ProfileModel(models.Model):
     image = models.ImageField(upload_to='profiles')
-    owner = models.ForeignKey(User,on_delete=models.CASCADE,null=True)
+    owner = models.OneToOneField(User,on_delete=models.CASCADE,null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -81,3 +81,14 @@ class OrderStatus(models.Model):
     
     admin_cancel = models.TextField(null=True)
     customer_cancel = models.TextField(null=True)
+
+class AdminRequestModel(models.Model):
+    user = models.ForeignKey(User,on_delete=models.CASCADE)
+    status = models.CharField(max_length=10,choices=(
+        ('pending','Pending'),
+        ('approved','Approved'),
+        ('rejected','Rejected')
+    ),default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+    def __str__(self):
+        return self.user.username

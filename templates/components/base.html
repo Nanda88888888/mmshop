@@ -35,10 +35,10 @@
     </style>
 </head>
 
-<body>
+<body style="background: #efe9e0;">
     {% include 'components/header.html' %}
     {% include 'components/messages.html' %}
-    <div class="p-5">
+    <div class="overflow-auto">
         {% block body %}{% endblock %}
     </div>
     {% include 'components/footer.html' %}

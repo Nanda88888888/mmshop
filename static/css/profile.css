@@ -1,3 +1,4 @@
+/* ===================================cancel================================== */
 .cancel{
     border: 1px solid red;
     box-shadow: 0 0 0.5rem 0.1rem  red;
@@ -36,4 +37,99 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     
+}
+/* ==========================side bar======================== */
+body{
+    overflow-x: hidden;
+}
+ul{
+    list-style-type:none;
+}
+/*=============================buttons ============= */
+#b_one,
+#b_two,
+#b_three,
+#b_four,
+#b_five,
+.customer_order,
+.paymentS,
+.postS{
+    display: none;
+    
+}
+body:has(#b_four:checked) .b_five,
+.b_four{
+    background: #0D6EFD;
+    color: #fff;
+}
+.b_five,
+.b_two{
+    background: #0F9E99;
+    color: #fff;
+}
+body:has(#b_five:checked) .b_five,
+body:has(#b_four:checked) .b_four{
+    background: #14e4dd;
+    color: #fff;
+}
+body:has(#b_one:checked) .b_two,
+body:has(#b_three:checked) .b_two{
+    background: #EFE9E0;
+    color: #000;
+}
+#b_one:checked ~.paymentS{
+    display: block;
+}
+#b_two:checked ~.orderS{
+    display: block;   
+}
+#b_three:checked ~.postS{
+    display: block;  
+}
+
+#b_four:checked ~.my_order{
+    display: block;
+}
+
+#b_five:checked ~.my_order{
+    display: none;
+}
+#b_five:checked ~.customer_order{
+    display: block;
+}
+#b_one:checked ~.orderS,
+#b_three:checked ~.orderS{
+    display: none;
+}
+
+body:has(#b_two:checked) .b_two,
+body:has(#b_three:checked) .b_three,
+body:has(#b_one:checked) .b_one{
+    background: #14e4dd;
+    color:#fff;
+}
+/* =================================gradient button================================ */
+.gradient_btn{
+    background: #EFE9E0;
+    border-radius: 1000000px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    position: relative;
+    transition: 0.5s;
+}
+.gradient_btn::after{
+    position: absolute;
+    content: "";
+    width: 102%;
+    height: 108%;
+    border-radius: 1000000px;
+    background: linear-gradient(to bottom right,#0F9E99,#008cef );
+    z-index: -1;
+}
+.gradient_btn:hover{
+    z-index:0;
+    color: #fff;
+    box-shadow: 40px 0 50px #0f9e99,-40px 0 50px #008cef;
 }
