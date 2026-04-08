@@ -51,7 +51,7 @@
     background: rgb(170, 168, 168);
 }
 .card{
-    background: rgba(240,248,255,0.8);
+    background: rgba(240,248,255,0.9);
     border-radius: 20px;
     box-shadow: 0 8px 32px 0.5rem rgba(0,0,0,0.05);
 }

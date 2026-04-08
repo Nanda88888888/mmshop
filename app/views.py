@@ -48,10 +48,10 @@ def index(request):
 def post_create(request):
     has_payment = PaymentModel.objects.filter(user=request.user).exists()
     if not has_payment:
-        messages.error(request,"Please Create your payment first ! ")
-        return redirect(f'/profile/{request.user.id}/')
+        messages.error(request, "Please Create your payment first ! ")
+        return redirect(f"/profile/{request.user.id}/")
     if request.method == "POST":
-        
+
         category = request.POST.get("category")
         post = PostModel.objects.create(
             title=request.POST.get("title"),
@@ -212,56 +212,60 @@ def register(request):
                 )
     return render(request, "login.html", {"step": 1})
 
+
 def forgot_password(request):
     if request.method == "GET":
-        return render(request,"login.html",{"step":4})
+        return render(request, "login.html", {"step": 4})
     if request.method == "POST":
-        email = request.POST.get('email')
+        email = request.POST.get("email")
         if not User.objects.filter(email=email).exists():
-            messages.error(request,'email not found')
-            return render(request,'login.html')
+            messages.error(request, "email not found")
+            return render(request, "login.html")
         otp = str(random.randint(100000, 999999))
-        request.session['otp'] = otp
-        request.session['email'] = email
+        request.session["otp"] = otp
+        request.session["email"] = email
         send_mail(
-                    "Your OTP Code",
-                    f"your otp code is {otp}",
-                    "htetnyinyi61@gmail.com",
-                    [email],
-                    fail_silently=False,
-                )
-        return render(request,'login.html',{'step':4})
+            "Your OTP Code",
+            f"your otp code is {otp}",
+            "htetnyinyi61@gmail.com",
+            [email],
+            fail_silently=False,
+        )
+        return render(request, "login.html", {"step": 4})
+
 
 def verify_otp(request):
     if request.method == "GET":
-        return render(request,"login.html",{"step":4})
+        return render(request, "login.html", {"step": 4})
     if request.method == "POST":
-        step = request.POST.get('step')
+        step = request.POST.get("step")
         if step == "4":
-            user_otp = request.POST.get('user_otp')
-            otp = request.session.get('otp')
+            user_otp = request.POST.get("user_otp")
+            otp = request.session.get("otp")
+            
             if user_otp == otp:
-                messages.success(request,'OTP Confirmed')
-                return render(request,'login.html',{"step":5})
+                messages.success(request, "OTP Confirmed")
+                return render(request, "login.html", {"step": 5})
             else:
-                messages.error(request,'Wrong OTP')
-                return render(request,'login.html',{"step":4})
+                messages.error(request, "Wrong OTP")
+                return render(request, "login.html", {"step": 4})
+
 
 def reset_password(request):
-    
+
     if request.method == "POST":
-        step = request.POST.get('step')
+        step = request.POST.get("step")
         if step == "5":
-            password = request.POST.get('password')
-            confirm_password = request.POST.get('confirm_password')
-            email = request.session.get('email')
+            password = request.POST.get("password")
+            confirm_password = request.POST.get("confirm_password")
+            email = request.session.get("email")
             if password != confirm_password:
-                messages.error(request,'password does not match')
-                return render(request,"login.html",{"step":5})
-            user = User.objects.get(email = email)
+                messages.error(request, "password does not match")
+                return render(request, "login.html", {"step": 5})
+            user = User.objects.get(email=email)
             user.set_password(password)
             user.save()
-            return render(request,'login.html',{'step':1})
+            return render(request, "login.html", {"step": 1})
 
 
 # =================================Profile=====================================
@@ -464,7 +468,6 @@ def order_confirmed(request, pk):
         return render(request, "profile.html")
     if request.method == "GET":
         order.status = OrderModel.CONFIRMED
-        order.cancel_description = ""
         order.save()
         return redirect(f"/profile/{request.user.id}/")
 
@@ -492,19 +495,23 @@ def order_delete(request, pk):
 
 @login_required(login_url="/login/")
 def request_admin(request):
-    AdminRequestModel.objects.get_or_create(user=request.user)
-    return redirect(f"/profile/{request.user.id}/")
+    if request.method == "POST":
+        name = request.POST.get("name")
+        image = request.FILES.get("image")
+        AdminRequestModel.objects.get_or_create(user=request.user, name=name, image=image)
+        return redirect(f"/profile/{request.user.id}/")
 
-
+@login_required(login_url="/login/")
 def request_pending(request):
     if request.user.groups.filter(name="admin").exists() or request.user.is_superuser:
         request_pending = AdminRequestModel.objects.filter(status="pending")
     else:
         messages.error(request, "Something went wrong .")
         return redirect(f"/profile/{request.user.id}/")
-    
+
     return render(request, "profile.html", {"request_pending": request_pending})
 
+@login_required(login_url="/login/")
 def request_approved(request, pk):
     req = get_object_or_404(AdminRequestModel, id=pk)
     user = req.user
@@ -515,19 +522,28 @@ def request_approved(request, pk):
     req.save()
     return redirect(f"/profile/{request.user.id}/")
 
-
-def request_cancelled(request,pk):
+@login_required(login_url="/login/")
+def request_cancelled(request, pk):
     req = get_object_or_404(AdminRequestModel, id=pk)
     req.status = "cancelled"
     req.save()
     return redirect(f"/profile/{request.user.id}/")
 
-def request_resend(request,pk):
-    req  = get_object_or_404(AdminRequestModel,id=pk)
-    req.status = 'pending'
-    req.save()
-    return redirect(f'/profile/{request.user.id}/')
+
+def request_resend(request, pk):
+    if request.method == "POST":
+        name = request.POST.get("name")
+        image = request.POST.get("image")
+        req = get_object_or_404(AdminRequestModel, id=pk)
+        req.status = "pending"
+        req.name = name
+        if image:
+            if req.image:
+                req.image.delete()
+            req.image = image
+        req.save()
+        return redirect(f"/profile/{request.user.id}/")
+
 
 def page_not_found(request):
     return render(request, "page_not_found.html")
-    

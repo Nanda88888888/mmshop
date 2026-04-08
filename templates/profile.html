@@ -20,12 +20,58 @@
         {% if req.status == 'pending' %}
         <a class="btn btn-primary">Pending</a>
         {% elif req.status == 'cancelled' %}
-        <label for="">Cancelled</label>
-        <a href="{% url 'request_resend' req.id %}" class="btn btn-primary">Re-request</a>
+
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+          data-bs-target="#re_request">Re-request</button>
+
+        <div class="modal fade" id="re_request" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title text-centertext-danger" id="exampleModalLabel">Re-requset to Admin</h5>
+              </div>
+              <form action="{% url 'request_resend' req.id %}" enctype="multipart/form-data" method="POST" class="p-3">
+                {% csrf_token %}
+                <label class="form-label">Name</label>
+                <input type="text" name="name" class="form-control" placeholder="Enter your real name" required>
+                <label>Image</label>
+                <input type="file" class="form-control" name="image" required>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
+                  <button type="submit" class="btn btn-primary">Submit</button>
+                </div>
+              </form>
+
+            </div>
+          </div>
+        </div>
         {%endif%}
         {% else %}
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#request_admin">
+          Request
+        </button>
 
-        <a href="{% url 'request_admin' %}" class="btn btn-primary">Request</a>
+        <div class="modal fade" id="request_admin" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog">
+            <div class="modal-content card d-flex flex-column gap-3 p-3">
+
+              <h4 class="modal-title text-decoration-underline text-center">Request To Be Admin</h4>
+
+              <form action="{% url 'request_admin' %}" enctype="multipart/form-data" method="POST">
+                {% csrf_token %}
+                <label class="form-label">Name</label>
+                <input type="text" name="name" required class="form-control" placeholder="Enter your real Name . ">
+                <label class="form-label">Image</label>
+                <input type="file" class="form-control" name="image">
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                  <button type="submit" class="btn btn-primary">Confirm</button>
+                </div>
+              </form>
+
+            </div>
+          </div>
+        </div>
 
         {% endif %}
         {% endif %}
@@ -60,29 +106,64 @@
 
     {% endfor %}
     <hr>
-
+    <!------------------------------------------------post details ------------------------------->
+    {% for post in posts %}
+    <div class="modal fade" id="post_details_{{post.id}}" aria-hidden="true" tabindex="-1">
+      <div class="modal-dialog">
+        <form class="modal-content card pt-2" method="POST" enctype="multipart/form-data"
+          action="{%  url 'order_amount' post.id %}">
+          {% csrf_token %}
+          <h4 class="text-center text-decoration-underline">{{ post.title }}</h4>
+          <div class="modal-body">
+            {% if post.image %}
+            <img src="{{ post.image.url}}" alt="..." style="width: 5rem; height: 5rem; object-fit: contain;">
+            {% endif %}
+            <p class="card-text">Categroy : {{ post.category.name }}</p>
+            <p class="card-text">Price : {{ post.price }}</p>
+            <label>Description</label>
+            <p class="card-text">{{ post.description }}</p>
+          </div>
+          <div class="modal-footer">
+            {% if post.owner.id == request.user.id %}
+            <a href="#" data-bs-target="#updateModal_{{post.id}}" data-bs-toggle="modal"
+              class="btn btn-primary">update</a>
+            <a href="#" data-bs-target="#deleteModal_{{post.id}}" data-bs-toggle="modal"
+              class="btn btn-danger">delete</a>
+            {% else %}
+            <div class="qty-box">
+              <button type="button" class="qty-btn btn-secondary btn plus">+</button>
+              <input type="text" readonly name="quantity" class="qty-value" value="1">
+              <button type="button" class="qty-btn btn-secondary btn  minus">-</button>
+            </div>
+            <button type="submit" class="btn btn-success"> order now</button>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
     <!--------------------------------------posts list--------------------->
     <div class=" postS">
       <h2 class="text-decoration-underline">POSTS</h2>
       <div class="row">
         {% for post in posts %}
-        <div class="col-12 col-md-6 col-lg-4 col-xl-3 my-3">
+        <div class="col-2 my-3">
           <div class="card">
             <div class="card-body">
               <a href="/profile/{{ post.owner.id }}/" class="card-title">
                 {% for profile in profiles %}
                 {% if profile.image %}
                 <img src="{{profile.image.url}}" width="50" alt="">
-                {% endif %}{% endfor %}
+                {% endif %}
+                {% endfor %}
                 {{ post.owner }}
               </a>
               <hr> {% if post.image %}
               <img src="{{post.image.url}}" alt="..." style="object-fit: contain;" class="card-img-top">
               {% endif %}
-              <p>{{ post.title}}</p>
-              <p>Hello world </p>
-              <p class="card-text">{{post.price}}</p>
-              <p class="card-text">{{post.description}}</p>
+              <p>Name : {{ post.title}}</p>
+              <p class="card-text">Price : {{post.price}}</p>
+              <p class="card-text description">{{post.description}}</p>
               <a class="btn btn-success" data-bs-toggle="modal" data-bs-target="#post_details_{{post.id}}">View more
                 .....</a>
             </div>
@@ -90,40 +171,7 @@
         </div>
         {% endfor %}
       </div>
-      <!------------------------------------------------post details ------------------------------->
       {% for post in posts %}
-      <div class="modal fade" id="post_details_{{post.id}}" aria-hidden="true" tabindex="-1">
-        <div class="modal-dialog">
-          <form class="modal-content card" method="POST" enctype="multipart/form-data"
-            action="{%  url 'order_amount' post.id %}">
-            {% csrf_token %}
-            <h4 class="text-center">{{ post.title }}</h4>
-            <div class="modal-body">
-              {% if post.image %}
-              <img src="{{ post.image.url}}" alt="..." style="width: 5rem; height: 5rem; object-fit: contain;">
-              {% endif %}
-              <p class="card-text">{{ post.category.name }}</p>
-              <p class="card-text">{{ post.price }}</p>
-              <p class="card-text">{{ post.description }}</p>
-            </div>
-            <div class="modal-footer">
-              {% if post.owner.id == request.user.id %}
-              <a href="#" data-bs-target="#updateModal_{{post.id}}" data-bs-toggle="modal"
-                class="btn btn-primary">update</a>
-              <a href="#" data-bs-target="#deleteModal_{{post.id}}" data-bs-toggle="modal"
-                class="btn btn-danger">delete</a>
-              {% else %}
-              <div class="qty-box">
-                <button type="button" class="qty-btn btn-secondary btn plus">+</button>
-                <input type="text" readonly name="quantity" class="qty-value" value="1">
-                <button type="button" class="qty-btn btn-secondary btn  minus">-</button>
-              </div>
-              <button type="submit" class="btn btn-success"> order now</button>
-              {% endif %}
-            </div>
-          </form>
-        </div>
-      </div>
       <!-------------------------------post update--------------------------------------->
       <div class="modal fade" id="updateModal_{{post.id}}" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
@@ -166,7 +214,7 @@
             </div>
           </form>
         </div>
-      </div>x
+      </div>
       {% endfor %}
     </div>
 
@@ -195,7 +243,7 @@
           data-bs-target="#payment_update{{payment.id}}">Update</button>
         <button type="button" class="btn btn-danger" data-bs-toggle="modal"
           data-bs-target="#payment_delete{{payment.id}}">Delete</button>
-          
+
       </div>
       {% endif %}
 
@@ -567,7 +615,7 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
         <a href="#" data-bs-target="#deleteModal_{{order.id}}" data-bs-toggle="modal" class="btn btn-danger">Delete</a>
-        
+
       </div>
     </div>
 
@@ -652,15 +700,19 @@
 <div class="p-4">
 
   <div class="row gap-3">
-    {% for requests in request_pending %}
+    {% for req in request_pending %}
 
     <div class="col-2  card p-3">
-      <a href="/profile/{{ requests.user.id }}/">{{ requests.user.username }}</a>
-      created at<p>{{ requests.created_at }}</p>
+      <a href="/profile/{{ req.user.id }}/">{{ req.user.username }}</a>
 
-      <div>
-        <a href="/request/approved/{{requests.id}}/" class="btn btn-success">Confirm</a>
-        <a href="/request/cancelled/{{requests.id}}/" class="btn btn-danger">Cancelled</a>
+      <p>Shop Image or Main Item</p>
+      {% if req.image %}
+      <img src="{{req.image.url}}" width="70">
+      {% endif %}
+      <p>Request send at: {{ req.created_at|timesince }} ago</p>
+      <div class="mt-3">
+        <a href="/request/approved/{{req.id}}/" class="btn btn-success">Confirm</a>
+        <a href="/request/cancelled/{{req.id}}/" class="btn btn-danger">Cancelled</a>
       </div>
     </div>
     {% endfor %}

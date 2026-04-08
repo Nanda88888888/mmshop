@@ -84,6 +84,8 @@ class OrderStatus(models.Model):
 
 class AdminRequestModel(models.Model):
     user = models.ForeignKey(User,on_delete=models.CASCADE)
+    name = models.CharField(max_length=50,null=True)
+    image = models.ImageField(upload_to="admin_request",null=True)
     status = models.CharField(max_length=10,choices=(
         ('pending','Pending'),
         ('approved','Approved'),
