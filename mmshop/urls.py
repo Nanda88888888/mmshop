@@ -23,6 +23,9 @@ from django.conf import settings
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('',views.index),
+    path("shop/",views.shop,name="shop"),
+    path('search/',views.search_view,name='search_view'),
+    path('about/us',views.about_us,name="about_us"),
     path("post/create",views.post_create,name='post_create'),
     path('post/update/<int:pk>/<int:category_id>/',views.post_update,name='post_update'),
     path('post/delete/<int:pk>/',views.post_delete,name='post_delete'),
@@ -54,5 +57,6 @@ urlpatterns = [
     path('forgot/password/',views.forgot_password,name='forgot_password'),
     path('verify/otp/',views.verify_otp,name='verify_otp'),
     path('reset/password/',views.reset_password,name='reset_password'),
+    path("suggest/us/",views.suggest_us,name="suggest_us"),
     re_path(r"^.*/$",views.page_not_found,name='page not found')
 ]+static(settings.MEDIA_URL,document_root=settings.MEDIA_ROOT)

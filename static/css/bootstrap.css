@@ -239,7 +239,8 @@ a {
 }
 
 a:hover {
-    color: #0a58ca
+    color: #14e4dd;
+    text-shadow: 0 0 0 0.3rem aqua;
 }
 
 a:not([href]):not([class]),
@@ -2273,9 +2274,9 @@ progress {
 .form-control:focus {
     color: #212529;
     background-color: #fff;
-    border-color: #86b7fe;
+    border-color: aqua;
     outline: 0;
-    box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .25)
+    box-shadow: 0 0 0 .25rem aqua;
 }
 
 .form-control::-webkit-date-and-time-value {
@@ -2472,10 +2473,14 @@ textarea.form-control-lg {
     }
 }
 
+hr {
+    color: aqua;
+}
+
 .form-select:focus {
-    border-color: #86b7fe;
+    border-color: aqua;
     outline: 0;
-    box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .25)
+    box-shadow: 0 0 0 .25rem aqua;
 }
 
 .form-select[multiple],
@@ -2551,7 +2556,7 @@ textarea.form-control-lg {
 .form-check-input:focus {
     border-color: #86b7fe;
     outline: 0;
-    box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .25)
+    box-shadow: 0 0 0 .25rem aqua;
 }
 
 .form-check-input:checked {
@@ -3141,31 +3146,36 @@ textarea.form-control.is-invalid {
 
 @media (prefers-reduced-motion:reduce) {
     .btn {
-        transition: none
+        transition: 0.3s;
     }
 }
 
 .btn:hover {
+    transform: scale(1.1);
     color: #212529
 }
 
 .btn-check:focus+.btn,
 .btn:focus {
     outline: 0;
-    box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .25)
+    box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .25);
+    transform: scale(0.98);
+
 }
 
 .btn.disabled,
 .btn:disabled,
 fieldset:disabled .btn {
     pointer-events: none;
-    opacity: .65
+    opacity: .65;
+    transform: scale(1);
 }
 
 .btn-primary {
     color: #fff;
     background-color: #0d6efd;
-    border-color: #0d6efd
+    border-color: #0d6efd;
+    transition: 0.3s;
 }
 
 .btn-primary:hover {
@@ -3204,13 +3214,59 @@ fieldset:disabled .btn {
 .btn-primary:disabled {
     color: #fff;
     background-color: #0d6efd;
-    border-color: #0d6efd
+    border-color: #0d6efd;
+
+}
+.btn-more i {
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 100%;
+    color: rgb(255, 132, 0);
+    transition: 0.3s;
+}
+.btn-more:hover i{
+    transform: rotate(360deg) scale(1.1);
+    color: #0b5ed7;
+}
+.btn-more {
+        transition: 0.3s;
+    color: #fff;
+    background: #04ffe6;
+    border-color: #04ffe6;
+
+}
+
+.btn-more:hover {
+    color: #fff;
+    background-color: aqua;
+    border-color: aqua;
+
+}
+
+.btn-check:focus+.btn-more,
+.btn-more:focus {
+    color: #fff;
+    background-color: #04ffe6;
+    border-color: aqua;
+    box-shadow: 0 0 0 .25rem aqua;
+}
+
+.btn-check:active+.btn-more,
+.btn-check:checked+.btn-more,
+.btn-more.active,
+.btn-more:active,
+.show>.btn-more.dropdown-toggle {
+    color: #fff;
+    background-color: #04ffe6;
+    border-color: aqua;
+
 }
 
 .btn-secondary {
     color: #fff;
     background-color: #6c757d;
-    border-color: #6c757d
+    border-color: #6c757d;
+    transition: 0.3s;
 }
 
 .btn-secondary:hover {
@@ -3253,6 +3309,7 @@ fieldset:disabled .btn {
 }
 
 .btn-success {
+    transition: 0.5s;
     color: #fff;
     background-color: #198754;
     border-color: #198754
@@ -3298,20 +3355,21 @@ fieldset:disabled .btn {
 }
 
 .btn-info {
-    color: #000;
+        transition: 0.3s;
+    color: #fff;
     background-color: #0dcaf0;
     border-color: #0dcaf0
 }
 
 .btn-info:hover {
-    color: #000;
+    color: #fff;
     background-color: #31d2f2;
     border-color: #25cff2
 }
 
 .btn-check:focus+.btn-info,
 .btn-info:focus {
-    color: #000;
+    color: #fff;
     background-color: #31d2f2;
     border-color: #25cff2;
     box-shadow: 0 0 0 .25rem rgba(11, 172, 204, .5)
@@ -3322,7 +3380,7 @@ fieldset:disabled .btn {
 .btn-info.active,
 .btn-info:active,
 .show>.btn-info.dropdown-toggle {
-    color: #000;
+    color: #fff;
     background-color: #3dd5f3;
     border-color: #25cff2
 }
@@ -3388,6 +3446,7 @@ fieldset:disabled .btn {
 }
 
 .btn-danger {
+    transition: 0.3s;
     color: #fff;
     background-color: #dc3545;
     border-color: #dc3545

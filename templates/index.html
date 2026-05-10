@@ -1,281 +1,41 @@
-{% extends 'components/base.html' %}
+{% extends "components/base.html" %}
 {% load static %}
-
 {% block body %}
-<div class="p-4">
-<!-- category -->
-{% if perms.auth.view_user %}
-<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#categoryModal">+Add New category
-</button>
-{% else %}
-<button class="btn btn-danger" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExample"
-    aria-expanded="false" aria-controls="collapseExample">Add New Category</button>
-</p>
-<div class="collapse" id="collapseExample">
-    <div class="card card-body">sorry you need to be admin</div>
-</div>{% endif %}
-<div class="row">
-    {% for category in categories %}
 
-    <div class="col-1 my-3">
-
-        <a href="{% url 'category_post' category.id %}">
-            <div class="card">
-                <div class="card-body">
-
-                    {% if category.image %}
-                    <img src="{{category.image.url}}" alt="..."
-                        style="object-fit: contain; width: 4rem; height: 4rem; border-radius: 50%;"
-                        class="card-img-top">
-                    {% endif %}
-                    <p class="card-text">{{category.name}}</p>
-        </a>
-        {% if perms.auth.view_user %}
-        <button class="geer" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown"
-            aria-expanded="false">
-            ⚙️</button>
-        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-            <a href="#" data-bs-target="#catupdateModal_{{category.id}}" data-bs-toggle="modal"
-                class="btn btn-primary">update</a>
-            <a href="#" data-bs-target="#catdeleteModal_{{category.id}}" data-bs-toggle="modal"
-                class="btn btn-danger">delete</a>
-            {% endif %}
-        </ul>
-    </div>
-</div>
-
-</div>
-{% endfor %}
-</div>
+<swiper-container class="mySwiper" pagination="true" pagination-clickable="true" navigation="true" space-between="30"
+    centered-slides="true" loop="true" effect="fade" autoplay-delay="2500" autoplay-disable-on-interaction="false">
+    <swiper-slide><img src="{% static 'images/mmShopBanner.png' %}" alt=""></swiper-slide>
+    <swiper-slide><img src="{% static 'images/mmShopBanners.jpg' %}" alt=""></swiper-slide>
+    <swiper-slide><img src="{% static 'images/mmshop3D.jpg' %}" alt=""></swiper-slide>
+    <swiper-slide><img src="{% static 'images/mmshopBannerOne.jpeg' %}" alt=""></swiper-slide>
+    <swiper-slide><img src="{%  static 'images/mmShopBannerTwo.jpeg' %}" alt=""></swiper-slide>
+</swiper-container>
 <hr>
-
-
-<!-- post -->
-{% if perms.auth.view_user %}
-<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#postModal">+Add New POST
-</button>
-{% else %}
-<button class="btn btn-danger" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExample1"
-    aria-expanded="false" aria-controls="collapseExample1">+ Add New Post</button>
-</p>
-<div class="collapse" id="collapseExample1">
-    <div class="card card-body">sorry you need to be admin</div>
-</div>
-{% endif %}
-<div class="row pb-5">
-    {% if posts %}
+<h3 class="text-info text-decoration-underline ms-3">New Arrivials</h3>
+<swiper-container id="swipers-container" class="mySwiper px-3" init="false">
     {% for post in posts %}
-    
-    <div class="col-2 my-3">
-        
-        <div class="card">
-            <div class="card-body">
-                <a href="/profile/{{ post.owner.id }}/" class="card-title">
+    <swiper-slide style="height:max-content;" data-aos="zoom-in" class="card d-flex flex-column gap-3">
+                <a href="/shop">
                     {% for profile in profiles %}
                     {% if profile.owner.id == post.owner.id %}
                     {% if profile.image %}
-                    <img src="{{profile.image.url}}" alt="..." style="object-fit: cover; width: 50px; height: 50px;" class="rounded-circle my-1x" >
+                    <img src="{{profile.image.url}}" alt="..." style="object-fit: cover; width: 50px; height: 50px;"
+                        class="rounded-circle mt-3">
                     {% endif %}
                     {% endif %}
                     {% endfor %}
                     {{ post.owner }}
-                </a>
+                
                 {% if post.image %}
-                <img src="{{post.image.url}}" alt="..." style="object-fit: contain;" class="card-img-top mt-2">
+                <img src="{{post.image.url}}" alt="..." style="width: 80%; height: 15rem;" class="card-img-top">
                 {% endif %}
-                <p>{{ post.title}}</p>
-                <p class="card-text">{{post.price}}</p>
-                <p class="card-text description">{{post.description}}</p>
-                <a href="#" data-bs-target="#post_details_{{post.id}}" class="btn btn-success"
-                    data-bs-toggle="modal">View more ...</a>
-            </div>
-        </div>
-    </div>
-    {% endfor %}
-    {% else %}
-    {% for i in numbers %}
-    <div class="col-12 col-md-6 col-lg-4 col-xl-3 my-3">
-        <div class="card">
-            <div class="card-body ">
-                <div class="loading title"></div>
-                <div class="loading img my-3 "></div>
-                <div class="loading text my-3"></div>
-                <div class="loading description my-3"></div>
-                <div class="loading lbt my-3"></div>
-            </div>
-        </div>
-    </div>
-    {% endfor %}
-    {% endif %}
+                <p>Title : {{ post.title}}</p>
+                <p class="card-text">PRICE : {{post.price}}</p>
+                <p class="card-text description px-2 mb-3">{{ post.description  }}</p>
+                </a>
+    </swiper-slide>
+    {%  endfor %}
+</swiper-container>
+    <a href="/shop" class="btn btn-more mb-4" style="margin-left: 45%;"><i class="fa fa-arrow-right"></i>Explore for more</a>
 
-    <!-- post details -->
-    {% for post in posts %}
-    <div class="modal fade" id="post_details_{{post.id}}" aria-hidden="true" tabindex="-1">
-        <div class="modal-dialog">
-            <form class="modal-content card" method="POST" enctype="multipart/form-data"
-                action="{%  url 'order_amount' post.id %}">
-                {% csrf_token %}
-                <h4 class="text-center pt-3">{{ post.title }}</h4><hr>
-                <div class="modal-body">
-                    {% if post.image %}
-                    <img src="{{ post.image.url}}" alt="..." style="width: 5rem; height: 5rem; object-fit: contain;">
-                    {% endif %}
-                    <p class="card-text mt-2">Category name : {{ post.category.name }}</p>
-                    <p class="card-text">Price : {{ post.price }}</p><hr>
-                    <p class="card-text">{{ post.description }}</p>
-                </div>
-                <div class="modal-footer">
-                    {% if post.owner.id == request.user.id %}
-                    <a href="#" data-bs-target="#updateModal_{{post.id}}" data-bs-toggle="modal"
-                        class="btn btn-primary">update</a>
-                    <a href="#" data-bs-target="#deleteModal_{{post.id}}" data-bs-toggle="modal"
-                        class="btn btn-danger">delete</a>
-                    {% else %}
-                    <div class="qty-box">
-                        <button type="button" class="qty-btn btn-secondary btn plus">+</button>
-                        <input type="text" readonly name="quantity" class="qty-value" value="1">
-                        <button type="button" class="qty-btn btn-secondary btn  minus">-</button>
-                    </div>
-                    <button type="submit" class="btn btn-success"> order now</button>
-                    {% endif %}
-                </div>
-            </form>
-        </div>
-    </div>
-    {% endfor %}
-    <!-- post create-->
-    <div class="modal fade" id="postModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <form class="modal-content" method="POST" enctype="multipart/form-data" action="{% url 'post_create' %}">
-                {% csrf_token %}
-                <div class="header text-center">
-                    <h5 class="modal-title">Post Create</h5>
-                </div>
-                <div class="modal-body d-flex flex-column gap-3">
-                    <input type="text" name="title" placeholder="Enter title" class="form-control">
-                    <select name="category">
-                        {% for category in categories %}
-                        <option value="{{category.id}}">{{category.name}}</option>
-                        {% endfor %}
-                    </select>
-                    <input type="file" name="image" class="form-control">
-                    <input type="number" name="price" placeholder="Enter price" class="form-control">
-                    <textarea name="description" class="form-control" placeholder="Enter description"></textarea>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Back</button>
-                    <button type="submit" name="create_submit" class="btn btn-primary">Submit</button>
-                </div>
-            </form>
-        </div>
-    </div>
-    <!-- post update-->
-    {% for post in posts %}
-    <div class="modal fade" id="updateModal_{{post.id}}" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <form class="modal-content" enctype="multipart/form-data" method="POST"
-                action="{% url 'post_update' post.id post.category.id%}">
-                {% csrf_token %}
-                <div class="header text-center">
-                    <h5 class="modal-title">Post update</h5>
-                </div>
-                <div class="modal-body d-flex flex-column gap-3">
-                    <input type="text" name="title" value="{{post.title}}" placeholder="Enter title"
-                        class="form-control">
-                    <select name="category">
-                        {% for category in categories %}
-                        <option value="{{category.id}}">{{category.name}}</option>
-                        {% endfor %}
-                    </select>
-                    <input type="file" name="image" class="form-control">
-                    <input type="number" name="price" value="{{post.price}}" placeholder="Enter price"
-                        class="form-control">
-                    <textarea name="description" class="form-control"
-                        placeholder="Enter description">{{post.description}}</textarea>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Back</button>
-                    <button type="submit" name="update_submit" class="btn btn-primary">Update</button>
-                </div>
-            </form>
-        </div>
-    </div>
-    {% endfor %}
-    <!-- post delete -->
-    {% for post in posts %}
-    <div class="modal fade" id="deleteModal_{{post.id}}" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <form class="modal-content" method="POST" action="{% url 'post_delete' post.id %}">
-                {% csrf_token %}
-                <div class="header text-center">
-                    <h5 class="modal-title">Post delete</h5>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Back</button>
-                    <button type="submit" name="delete_submit" class="btn btn-success">delete</button>
-                </div>
-            </form>
-        </div>
-    </div>
-    {% endfor %}
-    <!-- category create-->
-    <div class="modal fade" id="categoryModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <form class="modal-content" method="POST" enctype="multipart/form-data"
-                action="{% url 'category_create' %}">
-                {% csrf_token %}
-                <div class="header text-center">
-                    <h5 class="modal-title">category Create</h5>
-                </div>
-                <div class="modal-body d-flex flex-column gap-3">
-                    <input type="text" name="category_name" placeholder="Enter title" class="form-control">
-                    <input type="file" name="category_image" class="form-control">
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Back</button>
-                    <button type="submit" name="create_submit" class="btn btn-primary">Submit</button>
-                </div>
-            </form>
-        </div>
-    </div>
-    <!-- category update -->
-    {% for category in categories %}
-    <div class="modal fade" id="catupdateModal_{{category.id}}" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <form action="{% url 'category_update' category.id %}" enctype="multipart/form-data" method="POST"
-                class="modal-content">
-                {% csrf_token %}
-                <div class="header text-center">
-                    <h5>category update</h5>
-                    <div class="modal-body d-flex flex-column gap-3">
-                        <input type="text" name="name" value="{{category.name}}" class="form-control"
-                            placeholder="Enter title">
-                        <input type="file" name="image" class="form-control">
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Back</button>
-                        <button type="submit" class="btn btn-primary" name="update_submit">Update</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-    {% endfor %}
-    <!-- ctegory delete -->
-    {% for category in categories %}
-    <div class="modal fade" id="catdeleteModal_{{category.id}}" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <form action="{% url 'category_delete' category.id %}" enctype="multipart/form-data" method="POST"
-                class="modal-content">
-                {% csrf_token %}
-                <h5 class="text-center">category Delete</h5>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Back</button>
-                    <button type="submit" class="btn btn-success" name="delete_submit">Delete</button>
-                </div>
-            </form>
-        </div>
-    </div>
-    {% endfor %}
-</div>
-    {% endblock %}
+{% endblock %}

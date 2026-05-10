@@ -2,7 +2,7 @@
 {% block body %}
 <div class="container">
   {% if step == 1 %}
-  <form method="POST" action="/login/" enctype="multipart/form-data" class="card p-3 w-50 mx-auto mt-5">
+  <form method="POST" action="/login/" enctype="multipart/form-data" class="card p-3 w-50 mx-auto my-5">
     {% csrf_token %}
     <h1 class="text-center">login form</h1>
     <div class="mb-3">
@@ -17,27 +17,27 @@
       <a href="#" data-bs-toggle="modal" data-bs-target="#forgot">Forgot password ?</a>      
       <div class="modal-footer d-flex justify-content-between">
         <button type="button" class="btn btn-primary" data-bs-toggle="modal"
-          data-bs-target="#staticBackdrop">Register</button>
-        <button type="submit" class="btn btn-primary">Login</button>
+          data-bs-target="#staticBackdrop">Go to Register</button>
+        <button type="submit" class="btn btn-success">Login</button>
       </div>
     </div>
 </form>
   <div class="modal fade" id="forgot" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
         aria-labelledby="forgotlabel" aria-hidden="true">
-        <div class="modal-dialog">
-          <div class="modal-content">
+        <div class="modal-dialog card">
+          <div class="modal-content card">
             <form method="POST" action="{% url 'forgot_password' %}" >
               {% csrf_token %}
               <div class="modal-header">
-                <h5 class="text-center">Enter your email</h5>
+                <h3 class="text-center mx-auto">Forgot Password ?</h3>
               </div>
               <div class="modal-body p-3">
-                <label class="form-label">Email</label>
+                <label class="form-label">Confirm your Email</label>
                 <input type="email" name="email" class="form-control" placeholder="Enter your email">
               </div>
               <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
-                <button type="submit" class="btn btn-primary">Confirm</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Back</button>
+                <button type="submit" class="btn btn-success">Confirm</button>
               </div>
             </form>
           </div>
@@ -47,25 +47,26 @@
 
   <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
     aria-labelledby="staticBackdropLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <form class="modal-content " method="POST" enctype="multipart/form-data" action="/register/">
+    <div class="modal-dialog" >
+      <form class="modal-content card " method="POST" enctype="multipart/form-data" action="/register/" style="width: 40rem;">
         {% csrf_token %}
-        <div class="modal-header">
-          <h5 class="modal-title" id="staticBackdropLabel">Register</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
+          <h3 class="mx-auto mt-2">Register</h3>
+          <hr>
         <div class="modal-body d-flex flex-column gap-3">
           <input type="hidden" name="step" value="1">
+          <label class="form-label glow">Name</label>
           <input type="text" name="username" class="form-control" placeholder="Enter your name">
+          <label class="form-label glow" style="animation-delay: 1.5s;">Email</label>
           <input type="email" name="email" placeholder="Enter your email" class="form-control">
+          <label class="form-label glow" style="animation-delay: 3s;">Password</label>
           <input type="password" name="password" class="form-control" required placeholder="Enter your password">
+          <label class="form-label glow" style="animation-delay: 4.5s;">Confirm password</label>
           <input type="password" name="confirm_password" class="form-control" required placeholder="Confirm your password">
 
-
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Login</button>
-          <button type="submit" class="btn btn-primary">Send OTP</button>
+        <div class="modal-footer d-flex justify-content-between">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Login</button>
+          <button type="submit" class="btn btn-success">Confirm</button>
         </div>
       </form>
     </div>

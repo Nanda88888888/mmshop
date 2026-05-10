@@ -6,6 +6,7 @@ from app.models import (
     OrderModel,
     PaymentModel,
     AdminRequestModel,
+    SuggestModel
 )
 from django.contrib.auth.models import User
 from django.db.models import Q
@@ -15,35 +16,41 @@ from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 import random
 from django.contrib.auth.models import Group
-
-
 # Create your views here.
 def index(request):
-    search = request.GET.get("search")
+    posts = PostModel.objects.all().order_by("-created_at")[:10]
+    profiles = ProfileModel.objects.all()
+    return render(request,'index.html',{"posts":posts,'profiles':profiles})
+def search_view(request):
+    posts = PostModel.objects.all()
+    categories = CategoryModel.objects.all()
+    search = request.GET.get('search')
+    if search:
+        posts = posts.filter(
+            Q(title__icontains = search)|
+            Q(price__icontains = search)|
+            Q(description__icontains = search)|
+            Q(category__name__icontains = search)
+        )
+        return render(request,'shop.html',{"search":search,'posts':posts,'categories':categories})
+def shop(request):
     categories = CategoryModel.objects.all()
     posts = PostModel.objects.all().order_by("-created_at")
     profiles = ProfileModel.objects.all()
-    if search:
-        posts = posts.filter(
-            Q(title__contains=search)
-            | Q(price__contains=search)
-            | Q(description__contains=search)
-            | Q(category__name__contains=search)
-        )
-    else:
-        posts = posts
     return render(
         request,
-        "index.html",
+        "shop.html",
         {
             "posts": posts,
             "categories": categories,
-            "search": search,
             "profiles": profiles,
-            "numbers": range(8),
+            "numbers": range(12),
         },
     )
 
+def about_us(request):
+    letters = SuggestModel.objects.all().order_by("-created_at")
+    return render(request,'about_us.html',{"letters":letters})
 
 def post_create(request):
     has_payment = PaymentModel.objects.filter(user=request.user).exists()
@@ -63,7 +70,7 @@ def post_create(request):
         )
         post.save()
         messages.success(request, "post create successfully")
-        return redirect("/")
+        return redirect("/shop")
 
 
 def post_update(request, pk, category_id):
@@ -88,7 +95,7 @@ def post_update(request, pk, category_id):
                 post.image.delete()
             post.image = image
         post.save()
-        return redirect("/")
+        return redirect("/shop")
 
 
 def post_delete(request, pk):
@@ -97,7 +104,7 @@ def post_delete(request, pk):
         if post.image:
             post.image.delete()
         post.delete()
-        return redirect("/")
+        return redirect("/shop")
 
 
 # =======================category==============================
@@ -114,22 +121,22 @@ def category_create(request):
             image=request.FILES.get("category_image"),
         )
         category.save()
-    return redirect("/")
+    return redirect("/shop")
 
 
 def category_update(request, pk):
     if request.method == "POST":
         category = CategoryModel.objects.get(id=pk)
         name = request.POST.get("name")
-        image = request.POST.get("image")
+        image = request.FILES.get("image")
         category.name = name
         if image:
             if category.image:
                 category.image.delete()
             category.image = image
         category.save()
-        messages.error(request, "category update successfully")
-        return redirect("/")
+        messages.success(request, "category update successfully")
+        return redirect("/shop")
 
 
 def category_delete(request, pk):
@@ -138,7 +145,7 @@ def category_delete(request, pk):
         if category.image:
             category.image.delete()
         category.delete()
-        return redirect("/")
+        return redirect("/shop")
 
 
 # ===============================login================================
@@ -311,7 +318,7 @@ def profile_create(request):
         )
         profile.save()
         messages.success(request, "profile create successfully")
-        return redirect("/")
+        return redirect("/shop/")
 
 
 def profile_update(request, pk):
@@ -437,7 +444,7 @@ def order_create(request, pk):
         )
         order.save()
         messages.success(request, "order create successfully")
-        return redirect("/")
+        return redirect("/shop/")
 
 
 def reorder(request, pk):
@@ -529,7 +536,6 @@ def request_cancelled(request, pk):
     req.save()
     return redirect(f"/profile/{request.user.id}/")
 
-
 def request_resend(request, pk):
     if request.method == "POST":
         name = request.POST.get("name")
@@ -544,6 +550,16 @@ def request_resend(request, pk):
         req.save()
         return redirect(f"/profile/{request.user.id}/")
 
+def suggest_us(request):
+    if request.method == "GET":
+        return render(request,"about_us.html")
+    if request.method == "POST":
+        letter = SuggestModel.objects.create(
+            author = request.user,
+            letter = request.POST.get("letter")
+        )
+        messages.success(request,"Message send successfully")
+        return redirect("/about/us")
 
 def page_not_found(request):
     return render(request, "page_not_found.html")

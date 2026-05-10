@@ -94,3 +94,12 @@ class AdminRequestModel(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     def __str__(self):
         return self.user.username
+    
+class SuggestModel(models.Model):
+    author = models.ForeignKey(User,on_delete=models.CASCADE,null=True)
+    letter = models.TextField(null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    class Meta:
+        verbose_name = "letter",
+        verbose_name_plural = "letters"

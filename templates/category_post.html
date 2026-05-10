@@ -2,108 +2,114 @@
 
 {% block body %}
 <div class="p-4">
-<div class="row">
-    <h3>category name is {{category.name}}</h3>
-    {% if category.image %}
-    <img src="{{category.image.url}}" alt="..."
-        style="width: 5.5rem;height: 4rem; object-fit: cover;" class="rounded-circle">
-    {% endif %}
-    <hr>
-    {% for post in posts %}
-    <div class="col-2 my-3">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">{{post.title}}</h5>
-                {% if post.image %}
-                <img src="{{post.image.url}}" alt="..." style="object-fit: contain;" class="card-img-top">
-                {% endif %}
-                <p class="card-text">{{post.price}}</p>
-                <p class="card-text">{{post.description}}</p>
-                <a href="#" data-bs-target="#post_details_{{post.id}}" class="btn btn-success"
-                    data-bs-toggle="modal">View more ...</a>
+    <div class="row">
+        <div class="shadow-sm py-3 d-flex justify-content-center gap-5">
+            <h3 class="text-info text-decoration-underline text-uppercase pt-3">{{category.name}}</h3>
+            {% if category.image %}
+            <img src="{{category.image.url}}" alt="..." style="width: 5rem;height: 5rem; object-fit: cover;"
+                class="rounded-circle">
+            {% endif %}
+        </div>
+        <hr>
+        {% for post in posts %}
+        <div class="col-2 my-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{post.title}}</h5>
+                    {% if post.image %}
+                    <img src="{{post.image.url}}" alt="..." style="object-fit: contain;" class="card-img-top">
+                    {% endif %}
+                    <hr>
+                    <p class="card-text">Price : {{post.price}}</p>
+                    <p class="card-text description">{{post.description}}</p>
+                    <a href="#" data-bs-target="#post_details_{{post.id}}" class="btn btn-success"
+                        data-bs-toggle="modal">View more ...</a>
+                </div>
             </div>
         </div>
+        {% empty %}
+        <li>no post in this category</li>
+        {% endfor %}
     </div>
-    {% empty %}
-    <li>no post in this category</li>
-    {% endfor %}
-</div>
-<!-- post details -->
-{% for post in posts %}
-<div class="modal fade" id="post_details_{{post.id}}" aria-hidden="true" tabindex="-1">
-    <div class="modal-dialog">
-        <form class="modal-content" method="POST" enctype="multipart/form-data" action="{% url 'order_amount' post.id %}">
-            {% csrf_token %}
-            <h4 class="text-center">{{ post.title }}</h4>
-            <div class="modal-body">
-                {% if post.image %}
-                <img src="{{ post.image.url}}" alt="..." style="width: 5rem; height: 5rem; object-fit: contain;">
-                {% endif %}
-                <p class="card-text">{{ post.category.name }}</p>
-                <p class="card-text">{{ post.price }}</p>
-                <p class="card-text">{{ post.description }}</p>
-            </div>
-            <div class="modal-footer">
-                {% if post.owner.id == request.user.id %}
-                <a href="#" data-bs-target="#updateModal_{{post.id}}" data-bs-toggle="modal"
-                    class="btn btn-primary">update</a>
-                <a href="#" data-bs-target="#deleteModal_{{post.id}}" data-bs-toggle="modal"
-                    class="btn btn-danger">delete</a>
-                {% else %}
-                <div class="qty-box">
-                    <button type="button" class="qty-btn plus">+</button>
-                    <input type="text" name="quantity" readonly class="qty-value" value="1">
-                    <button type="button" class="qty-btn minus">-</button>
+    <!-- post details -->
+    {% for post in posts %}
+    <div class="modal fade" id="post_details_{{post.id}}" aria-hidden="true" tabindex="-1">
+        <div class="modal-dialog card">
+            <form class="modal-content card" method="POST" enctype="multipart/form-data"
+                action="{% url 'order_amount' post.id %}">
+                {% csrf_token %}
+                <h4 class="text-center mt-2">{{ post.title }}</h4>
+                <div class="modal-body">
+                    {% if post.image %}
+                    <img src="{{ post.image.url}}" alt="..." style="width: 5rem; height: 5rem; object-fit: contain;">
+                    {% endif %}
+                    <p class="card-text">{{ post.category.name }}</p>
+                    <p class="card-text">{{ post.price }}</p>
+                    <p class="card-text">{{ post.description }}</p>
                 </div>
-                <button type="submit" class="btn btn-success">order now</button>
-                {% endif %}
-            </div>
-        </form>
+                <div class="modal-footer">
+                    {% if post.owner.id == request.user.id %}
+                    <a href="#" data-bs-target="#updateModal_{{post.id}}" data-bs-toggle="modal"
+                        class="btn btn-primary">update</a>
+                    <a href="#" data-bs-target="#deleteModal_{{post.id}}" data-bs-toggle="modal"
+                        class="btn btn-danger">delete</a>
+                    {% else %}
+                    <div class="qty-box">
+                        <button type="button" class="qty-btn plus">+</button>
+                        <input type="text" name="quantity" readonly class="qty-value" value="1">
+                        <button type="button" class="qty-btn minus">-</button>
+                    </div>
+                    <button type="submit" class="btn btn-success">order now</button>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
     </div>
-</div>
-{% endfor %}
-{% for post in posts %}
-<div class="modal fade" id="updateModal_{{post.id}}" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <form class="modal-content" enctype="multipart/form-data" method="POST"
-            action="{% url 'post_update' post.id post.category.id%}">
-            {% csrf_token %}
-            <div class="header text-center">
-                <h5 class="modal-title">Post update</h5>
-            </div>
-            <div class="modal-body d-flex flex-column gap-3">
-                <input type="text" name="title" value="{{post.title}}" placeholder="Enter title" class="form-control">
-                <input type="file" name="image" class="form-control">
-                <input type="number" name="price" value="{{post.price}}" placeholder="Enter price" class="form-control">
-                <textarea name="description" class="form-control"
-                    placeholder="Enter description">{{post.description}}</textarea>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Back</button>
-                <button type="submit" name="update_submit" class="btn btn-primary">Update</button>
+    {% endfor %}
+    {% for post in posts %}
+    <div class="modal fade" id="updateModal_{{post.id}}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" enctype="multipart/form-data" method="POST"
+                action="{% url 'post_update' post.id post.category.id%}">
+                {% csrf_token %}
+                <div class="header text-center">
+                    <h5 class="modal-title">Post update</h5>
+                </div>
+                <div class="modal-body d-flex flex-column gap-3">
+                    <input type="text" name="title" value="{{post.title}}" placeholder="Enter title"
+                        class="form-control">
+                    <input type="file" name="image" class="form-control">
+                    <input type="number" name="price" value="{{post.price}}" placeholder="Enter price"
+                        class="form-control">
+                    <textarea name="description" class="form-control"
+                        placeholder="Enter description">{{post.description}}</textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Back</button>
+                    <button type="submit" name="update_submit" class="btn btn-primary">Update</button>
 
-            </div>
-        </form>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
-{% endfor %}
-<!-- post delete -->
-{% for post in posts %}
-<div class="modal fade" id="deleteModal_{{post.id}}" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <form class="modal-content" method="POST" action="{% url 'post_delete' post.id %}">
-            {% csrf_token %}
-            <div class="header text-center">
-                <h5 class="modal-title">Post delete</h5>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Back</button>
-                <button type="submit" name="delete_submit" class="btn btn-success">delete</button>
+    {% endfor %}
+    <!-- post delete -->
+    {% for post in posts %}
+    <div class="modal fade" id="deleteModal_{{post.id}}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" method="POST" action="{% url 'post_delete' post.id %}">
+                {% csrf_token %}
+                <div class="header text-center">
+                    <h5 class="modal-title">Post delete</h5>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Back</button>
+                    <button type="submit" name="delete_submit" class="btn btn-success">delete</button>
 
-            </div>
-        </form>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
-{% endfor %}
+    {% endfor %}
 </div>
 {% endblock %}

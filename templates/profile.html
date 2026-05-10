@@ -25,8 +25,8 @@
           data-bs-target="#re_request">Re-request</button>
 
         <div class="modal fade" id="re_request" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-          <div class="modal-dialog">
-            <div class="modal-content">
+          <div class="modal-dialog card  ">
+            <div class="modal-content card">
               <div class="modal-header">
                 <h5 class="modal-title text-centertext-danger" id="exampleModalLabel">Re-requset to Admin</h5>
               </div>
@@ -89,21 +89,21 @@
 
     </ul>
   </div>
-  <div class="col ">
+  <div class="col mt-2">
     <input type="radio" name="buttons" id="b_one">
     <input type="radio" name="buttons" id="b_two">
     <input type="radio" name="buttons" id="b_three">
     <!-----------------------------------profile--------------------------------- -->
 
     {% if profile.image %}
-    <img src="{{profile.image.url}}" width="200" alt="">
+    <img src="{{profile.image.url}}" style="width: 12rem; height: 12rem; object-fit: contain;" alt="">
     {%endif%}
-
+    {% if profile.owner == request.user %}
     <a href="#" data-bs-toggle="modal" data-bs-target="#profile_update_{{profile.id}}" class="btn btn-primary">update
       profile</a>
     <a href="#" data-bs-toggle="modal" data-bs-target="#profile_delete_{{profile.id}}" class="btn btn-danger">Delete
       profile</a>
-
+      {% endif %}
     {% endfor %}
     <hr>
     <!------------------------------------------------post details ------------------------------->
@@ -153,7 +153,7 @@
               <a href="/profile/{{ post.owner.id }}/" class="card-title">
                 {% for profile in profiles %}
                 {% if profile.image %}
-                <img src="{{profile.image.url}}" width="50" alt="">
+                <img src="{{profile.image.url}}" width="50" class="rounded-circle" alt="">
                 {% endif %}
                 {% endfor %}
                 {{ post.owner }}
@@ -161,7 +161,7 @@
               <hr> {% if post.image %}
               <img src="{{post.image.url}}" alt="..." style="object-fit: contain;" class="card-img-top">
               {% endif %}
-              <p>Name : {{ post.title}}</p>
+              <p class="mt-3">Name : {{ post.title}}</p>
               <p class="card-text">Price : {{post.price}}</p>
               <p class="card-text description">{{post.description}}</p>
               <a class="btn btn-success" data-bs-toggle="modal" data-bs-target="#post_details_{{post.id}}">View more
@@ -174,22 +174,27 @@
       {% for post in posts %}
       <!-------------------------------post update--------------------------------------->
       <div class="modal fade" id="updateModal_{{post.id}}" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-          <form class="modal-content" enctype="multipart/form-data" method="POST"
+        <div class="modal-dialog card">
+          <form class="modal-content card" enctype="multipart/form-data" method="POST"
             action="{% url 'post_update' post.id post.category.id%}">
             {% csrf_token %}
-            <div class="header text-center">
-              <h5 class="modal-title">Post update</h5>
+            <div class=" text-center">
+              <h5 class="modal-title">Post Update Test</h5>
             </div>
             <div class="modal-body d-flex flex-column gap-3">
+              <label class="form-label">Title</label>
               <input type="text" name="title" value="{{post.title}}" placeholder="Enter title" class="form-control">
+              <label class="form-label">Category</label>
               <select name="category">
                 {% for category in categories %}
                 <option value="{{category.id}}">{{category.name}}</option>
                 {% endfor %}
               </select>
+              <label class="form-label">Image</label>
               <input type="file" name="image" class="form-control">
+              <label class="form-label">Price</label>
               <input type="number" name="price" value="{{post.price}}" placeholder="Enter price" class="form-control">
+              <label class="form-label">Description</label>
               <textarea name="description" class="form-control"
                 placeholder="Enter description">{{post.description}}</textarea>
             </div>
@@ -384,7 +389,7 @@
     <div class="orderS pb-4">
       {% for profile in profiles %}
       {% if perms.auth.view_user and profile.owner.id == request.user.id %}
-      <label for="b_four" class="b_four btn">My orders</label>
+      <label for="b_four" class="b_four btn me-3">My orders</label>
       <input type="radio" name="order_button" id="b_four">
       <label for="b_five" class="b_five btn">Customer orders</label>
       <input type="radio" name="order_button" id="b_five">
@@ -398,7 +403,7 @@
       <div class="row">
         {% for post in posts %}
         {% if profile.owner.id == post.owner.id %}
-        <div class="col-12 col-md-6 col-lg-4 col-xl-3 my-3">
+        <div class="col-2 my-3">
           <div class="card">
             <div class="card-body">
               <a href="/profile/{{ post.owner.id }}/" class="card-title">{{ post.owner }}</a>
@@ -407,7 +412,7 @@
               {% endif %}
               <p>{{ post.title}}</p>
               <p class="card-text">{{post.price}}</p>
-              <p class="card-text">{{post.description}}</p>
+              <p class="card-text mt-2 description">{{post.description}}</p>
               <a href="#" data-bs-target="#post_details_{{post.id}}" class="btn btn-success" data-bs-toggle="modal">View
                 more ...</a>
             </div>

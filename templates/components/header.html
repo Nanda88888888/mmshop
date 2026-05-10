@@ -1,34 +1,36 @@
-<nav class="navbar navbar-expand-lg navbar-light sticky-top" style="background: #0F9E99;">
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-light sticky-top" style="background: #0f9e99e8;">
   <div class="container-fluid">
     <button class="btn btn-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
-      aria-controls="sidebar">👤</button>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-      aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a class="nav-link" href="/">home</a>
-        </li>
+      aria-controls="sidebar"><i class="fa fa-user"></i></button>
+    <div class="collapse navbar-collapse d-flex justify-content-between" id="navbarSupportedContent">
+
+      <div class="nav-item ms-5">
+        <img src="{% static 'images/mmshop.jpg' %}" alt="logo" style="width: 4rem; height: 4rem; object-fit: cover;">
+      </div>
+      <div>
+        <ul class="d-flex" style="list-style-type: none; gap:4rem;">
+          <li><a href="/" class="btn btn-info">Home</a></li>
+          <li><a href="/shop" class="btn btn-info">Shop</a></li>
+          <li><a href="/about/us" class="btn btn-info">About Us</a></li>
+        </ul>
+      </div>
+      <div class="d-flex gap-3">
+        <form class="d-flex" action="{% url 'search_view' %}" method="GET   " >
+          <input class="form-control me-2" name="search" value="{{search|default:''}}" type="search"
+            placeholder="Search" aria-label="Search">
+          <button class="btn btn-outline-success"  type="submit">Search</button>
+        </form>
         {% if request.user.is_authenticated %}
-        <li class="nav-item">
-          <a class="nav-link" href="#">user name is {{request.user.username}}</a>
-        </li>
-        <li class="nav-item">
-          <a href="/logout/" class="nav-link">logout</a>
-        </li>
+        <label class="nav-item">
+          <a href="/logout/" class="btn btn-danger text-white">logout <i class="fa fa-arrow-right-from-bracket"></i></a>
+        </label>
         {% else %}
-        <li class="nav-item">
+        <label class="nav-item">
           <a href="/login/" class="nav-link">login</a>
-        </li>
+        </label>
         {% endif %}
-      </ul>
-      <form class="d-flex">
-        <input class="form-control me-2" name="search" value="{{search|default:''}}" type="search" placeholder="Search"
-          aria-label="Search">
-        <button class="btn btn-outline-success" type="submit">Search</button>
-      </form>
+      </div>
     </div>
   </div>
 </nav>
